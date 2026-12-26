@@ -16,6 +16,6 @@ __all__ = [
     "REQUIRED_EDGE_ATTRS",
     "CampusGraph",
     "CampusGraphError",
-    "load_campus",
     "draw_campus",
+    "load_campus",
 ]

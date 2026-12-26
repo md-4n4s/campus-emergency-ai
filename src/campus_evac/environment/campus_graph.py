@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import networkx as nx
 
@@ -145,11 +146,7 @@ class CampusGraph:
         closed path.
         """
         copy = self.G.copy()
-        closed = [
-            (u, v)
-            for u, v, data in copy.edges(data=True)
-            if data.get("blocked")
-        ]
+        closed = [(u, v) for u, v, data in copy.edges(data=True) if data.get("blocked")]
         copy.remove_edges_from(closed)
         return copy
 
@@ -214,6 +211,7 @@ def load_campus(path: str | Path | None = None) -> CampusGraph:
 # ----------------------------------------------------------------------
 # Private helpers
 # ----------------------------------------------------------------------
+
 
 def _add_nodes(graph: nx.Graph, nodes: Iterable[dict[str, Any]]) -> None:
     for raw in nodes:
