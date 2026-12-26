@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "name": "Greenfield University (synthetic)",
+    "description": "Small campus used for the evacuation simulator. Distances are metres.",
+    "walking_speed_mps": 1.4
+  },
+  "nodes": [
+    {"id": "LIB", "type": "building", "label": "Library", "x": 50, "y": 72, "capacity": 80},
+    {"id": "ADM", "type": "building", "label": "Admin Block", "x": 50, "y": 38, "capacity": 50},
+    {"id": "CS", "type": "building", "label": "Computer Science", "x": 22, "y": 38, "capacity": 60},
+    {"id": "ENG", "type": "building", "label": "Engineering", "x": 78, "y": 38, "capacity": 70},
+    {"id": "LAB", "type": "building", "label": "Science Labs", "x": 68, "y": 20, "capacity": 40},
+    {"id": "HST", "type": "building", "label": "Hostel A", "x": 22, "y": 72, "capacity": 90},
+    {"id": "CAF", "type": "building", "label": "Cafeteria", "x": 32, "y": 20, "capacity": 45},
+    {"id": "AUD", "type": "building", "label": "Auditorium", "x": 32, "y": 6, "capacity": 120},
+    {"id": "SPT", "type": "building", "label": "Sports Complex", "x": 78, "y": 72, "capacity": 55},
+
+    {"id": "J_N", "type": "junction", "label": "North Plaza", "x": 50, "y": 82, "capacity": 30},
+    {"id": "J_Q", "type": "junction", "label": "Main Quad", "x": 50, "y": 55, "capacity": 40},
+    {"id": "J_W", "type": "junction", "label": "West Split", "x": 22, "y": 55, "capacity": 25},
+    {"id": "J_E", "type": "junction", "label": "East Courtyard", "x": 78, "y": 55, "capacity": 25},
+    {"id": "J_S", "type": "junction", "label": "South Loop", "x": 50, "y": 20, "capacity": 30},
+
+    {"id": "E_N", "type": "exit", "label": "North Emergency Exit", "x": 50, "y": 92, "capacity": 20},
+    {"id": "E_W", "type": "exit", "label": "West Emergency Exit", "x": 6, "y": 55, "capacity": 15},
+    {"id": "E_E", "type": "exit", "label": "East Emergency Exit", "x": 94, "y": 55, "capacity": 15},
+    {"id": "E_S", "type": "exit", "label": "South Emergency Exit", "x": 50, "y": 6, "capacity": 20},
+
+    {"id": "A_N", "type": "assembly", "label": "North Assembly Field", "x": 22, "y": 92, "capacity": 200},
+    {"id": "A_P", "type": "assembly", "label": "Parking Assembly Point", "x": 90, "y": 8, "capacity": 200}
+  ],
+  "edges": [
+    {"source": "E_N", "target": "J_N", "distance": 18, "capacity": 12, "congestion": 0, "travel_time": 12.9, "blocked": false},
+    {"source": "A_N", "target": "J_N", "distance": 32, "capacity": 16, "congestion": 0, "travel_time": 22.9, "blocked": false},
+    {"source": "A_N", "target": "HST", "distance": 28, "capacity": 10, "congestion": 0, "travel_time": 20.0, "blocked": false},
+    {"source": "J_N", "target": "LIB", "distance": 16, "capacity": 14, "congestion": 0, "travel_time": 11.4, "blocked": false},
+    {"source": "J_N", "target": "HST", "distance": 30, "capacity": 10, "congestion": 0, "travel_time": 21.4, "blocked": false},
+    {"source": "J_N", "target": "SPT", "distance": 30, "capacity": 10, "congestion": 0, "travel_time": 21.4, "blocked": false},
+
+    {"source": "HST", "target": "J_W", "distance": 22, "capacity": 10, "congestion": 0, "travel_time": 15.7, "blocked": false},
+    {"source": "LIB", "target": "J_Q", "distance": 22, "capacity": 14, "congestion": 0, "travel_time": 15.7, "blocked": false},
+    {"source": "SPT", "target": "J_E", "distance": 22, "capacity": 10, "congestion": 0, "travel_time": 15.7, "blocked": false},
+    {"source": "SPT", "target": "E_E", "distance": 40, "capacity": 8, "congestion": 0, "travel_time": 28.6, "blocked": false},
+
+    {"source": "E_W", "target": "J_W", "distance": 20, "capacity": 10, "congestion": 0, "travel_time": 14.3, "blocked": false},
+    {"source": "J_W", "target": "J_Q", "distance": 28, "capacity": 16, "congestion": 0, "travel_time": 20.0, "blocked": false},
+    {"source": "J_Q", "target": "J_E", "distance": 28, "capacity": 16, "congestion": 0, "travel_time": 20.0, "blocked": false},
+    {"source": "J_E", "target": "E_E", "distance": 20, "capacity": 10, "congestion": 0, "travel_time": 14.3, "blocked": false},
+
+    {"source": "J_W", "target": "CS", "distance": 18, "capacity": 12, "congestion": 0, "travel_time": 12.9, "blocked": false},
+    {"source": "J_Q", "target": "ADM", "distance": 18, "capacity": 14, "congestion": 0, "travel_time": 12.9, "blocked": false},
+    {"source": "J_E", "target": "ENG", "distance": 18, "capacity": 12, "congestion": 0, "travel_time": 12.9, "blocked": false},
+    {"source": "CS", "target": "J_Q", "distance": 32, "capacity": 10, "congestion": 0, "travel_time": 22.9, "blocked": false},
+    {"source": "ENG", "target": "J_Q", "distance": 32, "capacity": 10, "congestion": 0, "travel_time": 22.9, "blocked": false},
+
+    {"source": "CS", "target": "CAF", "distance": 22, "capacity": 10, "congestion": 0, "travel_time": 15.7, "blocked": false},
+    {"source": "ADM", "target": "J_S", "distance": 18, "capacity": 12, "congestion": 0, "travel_time": 12.9, "blocked": false},
+    {"source": "ENG", "target": "LAB", "distance": 22, "capacity": 10, "congestion": 0, "travel_time": 15.7, "blocked": false},
+    {"source": "CAF", "target": "J_S", "distance": 20, "capacity": 12, "congestion": 0, "travel_time": 14.3, "blocked": false},
+    {"source": "J_S", "target": "LAB", "distance": 20, "capacity": 12, "congestion": 0, "travel_time": 14.3, "blocked": false},
+    {"source": "CAF", "target": "AUD", "distance": 16, "capacity": 10, "congestion": 0, "travel_time": 11.4, "blocked": false},
+    {"source": "J_S", "target": "E_S", "distance": 16, "capacity": 14, "congestion": 0, "travel_time": 11.4, "blocked": false},
+    {"source": "AUD", "target": "E_S", "distance": 20, "capacity": 10, "congestion": 0, "travel_time": 14.3, "blocked": false},
+    {"source": "LAB", "target": "A_P", "distance": 28, "capacity": 12, "congestion": 0, "travel_time": 20.0, "blocked": false},
+    {"source": "E_S", "target": "A_P", "distance": 42, "capacity": 14, "congestion": 0, "travel_time": 30.0, "blocked": false}
+  ]
+}
