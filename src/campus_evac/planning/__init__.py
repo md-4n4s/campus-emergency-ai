@@ -3,8 +3,8 @@ from src.campus_evac.planning.costs import DEFAULT_WEIGHTS, CostWeights, edge_co
 from src.campus_evac.planning.dijkstra import compare_planners, dijkstra_search
 
 __all__ = [
-    "CostWeights",
     "DEFAULT_WEIGHTS",
+    "CostWeights",
     "RouteResult",
     "astar_search",
     "compare_planners",
