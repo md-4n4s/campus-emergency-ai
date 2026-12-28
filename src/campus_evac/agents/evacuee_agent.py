@@ -69,8 +69,18 @@ class EvacueeAgent(BaseAgent):
 
     @property
     def progress(self) -> float:
-        """Share of the route walked, by number of segments (0 to 1)."""
+        """Share of the current route already walked (0 to 1).
+
+        Arrived is 1. Stranded, or a route with nowhere left to walk, is 0:
+        an empty path must not look like a finished evacuation.
+        """
         if self.status is Status.ARRIVED:
             return 1.0
-        walked, left = len(self.visited) - 1, max(len(self.path) - 1, 0)
-        return walked / (walked + left) if walked + left else 0.0
+        if self.status is Status.STRANDED:
+            return 0.0
+        walked = len(self.visited) - 1
+        remaining = max(len(self.path) - 1, 0)
+        total = walked + remaining
+        if total == 0 or remaining == 0:
+            return 0.0
+        return walked / total
