@@ -1,5 +1,3 @@
-"""Tests for Module 4: several agents working together."""
-
 from src.campus_evac.agents.coordinator_agent import CoordinatorAgent
 from src.campus_evac.agents.evacuee_agent import Status
 from src.campus_evac.environment import load_campus
