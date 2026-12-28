@@ -69,6 +69,19 @@ def test_no_room_leaves_agent_stranded_not_overfilled():
     assert _within_capacity(team)
 
 
+def test_progress_stays_incomplete_when_stranded_mid_route():
+    team = _team([StudentGroup("G1", "LIB", 10)])
+    agent = team.agents[0]
+    team.step()  # leave the building; route is only partly walked
+    assert agent.status is Status.MOVING
+    assert 0.0 < agent.progress < 1.0
+    for neighbor in list(team.campus.G.neighbors(agent.location)):
+        team.campus.set_blocked(agent.location, neighbor)
+    team.run()
+    assert agent.status is Status.STRANDED
+    assert agent.progress == 0.0
+
+
 def test_stranded_agent_recovers_when_path_reopens():
     team = _team([StudentGroup("G1", "LIB", 10)])
     team.campus.set_blocked("LIB", "J_N")
