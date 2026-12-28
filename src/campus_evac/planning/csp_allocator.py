@@ -101,7 +101,8 @@ def allocate_exits(
 
     model.maximize(placed)
     _solve(solver, model)
-    model.add(placed == int(solver.objective_value))
+    # round(), not int(): a value like 59.999999999 would drop a whole group.
+    model.add(placed == int(round(solver.objective_value)))
     model.minimize(cost)
     _solve(solver, model)
 
