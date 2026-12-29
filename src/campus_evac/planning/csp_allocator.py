@@ -101,7 +101,7 @@ def allocate_exits(
 
     model.maximize(placed)
     _solve(solver, model)
-    model.add(placed == int(round(solver.objective_value)))
+    model.add(placed == round(solver.objective_value))
     model.minimize(cost)
     _solve(solver, model)
 
