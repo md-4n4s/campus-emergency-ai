@@ -1,5 +1,3 @@
-"""Tests for Module 6: the emergency simulation."""
-
 import pytest
 
 from src.campus_evac.environment import load_campus
