@@ -1,9 +1,3 @@
-"""Run without a frontend:
-
-python -m src.campus_evac.simulation fire
-python -m src.campus_evac.simulation random --seed 7
-"""
-
 import argparse
 
 from src.campus_evac.simulation.engine import run_simulation
