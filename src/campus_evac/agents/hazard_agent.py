@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from src.campus_evac.agents.base_agent import BaseAgent
 from src.campus_evac.environment.hazards import HazardEvent
