@@ -1,0 +1,8 @@
+networkx>=3.2
+numpy>=1.26
+ortools>=9.10
+simpy>=4.1
+streamlit>=1.50
+matplotlib>=3.8
+plotly>=5.24
+pytest>=8.0
