@@ -3,6 +3,8 @@
 - A group bigger than the corridor files through in several turns (slower).
 - Other people in the corridor and real smoke slow walking down.
 - A group already inside a corridor finishes it, even if it gets blocked.
+- An exit admits at most capacity x waves students; a group that no longer
+  fits is turned away. Groups are never split.
 """
 
 from __future__ import annotations
@@ -68,12 +70,30 @@ class Simulation:
                 self.env, capacity=data["capacity"], init=data["capacity"]
             )
             self.peak[key] = 0
+        self.admitted: dict[str, int] = {}
+        self._apply_initial()
 
         self.coordinator = self._make_coordinator()
         self.results = {
             a.agent_id: GroupResult(a.agent_id, a.group.size)
             for a in self.coordinator.agents
         }
+
+    def _apply_initial(self) -> None:
+        """Set up conditions present at 0 s, before anybody plans or moves."""
+        initial = self.scenario.initial
+        for key in sorted(initial.smoky, key=sorted):
+            self.smoky.add(key)
+            self.model.observe(*sorted(key), "smoke")
+        for key in sorted(initial.blocked, key=sorted):
+            self.campus.set_blocked(*sorted(key), True)
+            self.model.observe(*sorted(key), "obstruction")
+        for key, people in initial.crowd:
+            people = min(people, self.corridors[key].capacity)
+            if people:
+                self.corridors[key].get(people)
+                self.crowd[key] = people
+                self._occupancy(key, *sorted(key))
 
     def run(self, max_time: float = 3600) -> SimResult:
         hazards = HazardAgent(list(self.scenario.events))
@@ -179,6 +199,15 @@ class Simulation:
             self._occupancy(key, u, v)
             result.distance += distance
             result.route.append(v)
+
+        exit_id = agent.exit_id
+        used = self.admitted.get(exit_id, 0)
+        if used + agent.group.size > self.coordinator.capacity[exit_id]:
+            result.turned_away = True
+            self.coordinator.time = round(self.env.now, 1)
+            self.coordinator._note(f"{agent.agent_id} turned away: {exit_id} is full")
+            return
+        self.admitted[exit_id] = used + agent.group.size
 
         result.arrival_time = round(self.env.now, 1)
         self.coordinator.time = result.arrival_time

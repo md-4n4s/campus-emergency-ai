@@ -12,6 +12,7 @@ class GroupResult:
     queue_time: float = 0.0  # seconds spent waiting to enter corridors
     distance: float = 0.0
     replans: int = 0
+    turned_away: bool = False  # reached an exit that was already full
     route: list[str] = field(default_factory=list)
 
 

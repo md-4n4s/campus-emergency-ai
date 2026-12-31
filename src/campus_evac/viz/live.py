@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 from src.campus_evac.agents.evacuee_agent import Status
 from src.campus_evac.agents.hazard_agent import HazardAgent
 from src.campus_evac.environment.hazards import HazardEvent
 from src.campus_evac.simulation.engine import Simulation
+from src.campus_evac.simulation.scenarios import Conditions, Scenario
 
 
 class LiveSimulation(Simulation):
@@ -16,6 +18,7 @@ class LiveSimulation(Simulation):
         for agent in self.coordinator.agents:
             self.env.process(self._walk(agent))
         self.history = [(0.0, 0, 0)]  # time, evacuated, people in corridors
+        self.manual: dict[frozenset, tuple[bool, bool, float]] = {}  # user changes
 
     # ---- time ---------------------------------------------------------
     def advance(self, seconds: int) -> None:
@@ -43,6 +46,12 @@ class LiveSimulation(Simulation):
     def apply(self, kind: str, u: str, v: str) -> None:
         """kind is 'block', 'smoke' or 'clear'."""
         self._on_hazard(HazardEvent(self.env.now, kind, u, v))
+        key = frozenset((u, v))
+        self.manual[key] = (
+            self.campus.is_blocked(u, v),
+            key in self.smoky,
+            self.env.now,
+        )
 
     def set_crowd(self, u: str, v: str, people: int) -> int:
         """Put other people in a corridor. Returns how many actually fit."""
@@ -62,6 +71,31 @@ class LiveSimulation(Simulation):
         self._occupancy(key, u, v)
         self.replan()
         return self.crowd[key]
+
+    def comparison_scenario(self) -> Scenario:
+        """A fresh 0 s scenario holding the user's corridor changes.
+
+        Manual changes apply from 0 s. Scheduled scenario events still happen
+        at their own times, except ones the user has since overridden. No
+        positions, progress or elapsed time are carried over.
+        """
+        events = tuple(
+            e
+            for e in self.scenario.events
+            if (key := frozenset((e.u, e.v))) not in self.manual
+            or e.time >= self.manual[key][2]
+        )
+        initial = Conditions(
+            blocked=frozenset(k for k, state in self.manual.items() if state[0]),
+            smoky=frozenset(k for k, state in self.manual.items() if state[1]),
+            crowd=tuple(
+                sorted(
+                    ((k, n) for k, n in self.crowd.items() if n),
+                    key=lambda item: sorted(item[0]),
+                )
+            ),
+        )
+        return replace(self.scenario, events=events, initial=initial)
 
     def replan(self) -> int:
         """Replan on current conditions. Returns the number of route changes."""
@@ -83,6 +117,8 @@ class LiveSimulation(Simulation):
                 status = "arrived"
             elif walking:
                 status = "walking"
+            elif result.turned_away:
+                status = "turned away"
             elif agent.status is Status.STRANDED:
                 status = "stranded"
             else:

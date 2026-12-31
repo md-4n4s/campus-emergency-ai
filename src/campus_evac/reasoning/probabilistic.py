@@ -81,7 +81,10 @@ class UncertaintyModel:
         graph = self.campus.G.copy()
         for u, v, data in graph.edges(data=True):
             belief = self.belief(u, v)
-            mean, std = slowdown_stats(belief)
+            if np.isclose(belief[:2].sum(), 0):
+                mean, std = 1.0, 0.0
+            else:
+                mean, std = slowdown_stats(belief)
             data["travel_time"] = float(
                 data["travel_time"] * (mean + risk_aversion * std)
                 + belief[2] * BLOCK_PENALTY_S

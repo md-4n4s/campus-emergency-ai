@@ -12,12 +12,22 @@ from src.campus_evac.planning.csp_allocator import SAMPLE_GROUPS, StudentGroup
 
 
 @dataclass(frozen=True)
+class Conditions:
+    """Corridor conditions already in place at 0 s. Immutable, so safe to share."""
+
+    blocked: frozenset[frozenset[str]] = frozenset()
+    smoky: frozenset[frozenset[str]] = frozenset()
+    crowd: tuple[tuple[frozenset[str], int], ...] = ()  # (corridor, other people)
+
+
+@dataclass(frozen=True)
 class Scenario:
     name: str
     events: tuple[HazardEvent, ...] = ()
     groups: tuple[StudentGroup, ...] = tuple(SAMPLE_GROUPS)
     waves: int = 2
     risk_aversion: float = 1.0
+    initial: Conditions = Conditions()
 
 
 SCENARIOS = {

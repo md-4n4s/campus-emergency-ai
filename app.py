@@ -2,8 +2,7 @@ import time
 
 import streamlit as st
 
-from src.campus_evac.evaluation.baselines import PLANNERS
-from src.campus_evac.evaluation.experiments import METRICS, measure
+from src.campus_evac.evaluation.experiments import METRICS, compare
 from src.campus_evac.simulation.scenarios import SCENARIOS, Scenario
 from src.campus_evac.viz import plots
 from src.campus_evac.viz import setup as config
@@ -328,25 +327,39 @@ with setup_tab:
 
 with compare_tab:
     st.caption(
-        "Runs all three planners from 0 s with the sidebar scenario and your "
-        "capacities. Live corridor changes are not included."
+        "Restarts all three planners from 0 s with the original student locations, "
+        "your capacities and waves, and the sidebar scenario. Your live changes "
+        "(blocked corridors, smoke, clearing, other people) apply from 0 s. "
+        "Scenario hazards happen at their scheduled times, unless you have since "
+        "changed that corridor yourself. Progress so far is not copied."
     )
     if st.button("Compare planners", key="compare"):
-        _, groups = config.build(state.settings)
-        same = Scenario(
-            name, SCENARIOS[name].events, groups=groups, waves=waves, risk_aversion=risk
+        state.playing = False  # an auto-refresh would wipe the results
+        same = sim.comparison_scenario()
+        graph = sim.campus.G
+
+        def names(keys):
+            return (
+                ", ".join(
+                    sorted(
+                        " to ".join(graph.nodes[n]["label"] for n in sorted(k))
+                        for k in keys
+                    )
+                )
+                or "none"
+            )
+
+        st.markdown(
+            f"**Present at 0 s.** Blocked: {names(same.initial.blocked)}. "
+            f"Smoke: {names(same.initial.smoky)}. Other people: "
+            f"{sum(n for _, n in same.initial.crowd)}. "
+            f"Scheduled hazard events: {len(same.events)}."
         )
-        results = [
-            {
-                "Planner": planner,
-                **measure(cls(same, campus=config.build(state.settings)[0])),
-            }
-            for planner, cls in PLANNERS.items()
-        ]
+        results = compare(same, lambda: config.build(state.settings)[0])
         st.dataframe(
             [
                 {
-                    "Planner": r["Planner"],
+                    "Planner": r["planner"],
                     **{title: r[k] for k, title in METRICS.items()},
                 }
                 for r in results
@@ -354,13 +367,23 @@ with compare_tab:
             hide_index=True,
             width="stretch",
         )
-        for column, (key, title) in zip(st.columns(len(METRICS)), METRICS.items()):
-            column.plotly_chart(
-                plots.bar_chart(
-                    [r["Planner"] for r in results], [r[key] for r in results], title
-                ),
-                width="stretch",
-            )
+        st.caption(
+            "An empty time or waiting time means some group never got out. "
+            "An empty fill value means no group entered a corridor."
+        )
+        items = list(METRICS.items())
+        for start_at in range(0, len(items), 3):
+            for column, (key, title) in zip(
+                st.columns(3), items[start_at : start_at + 3]
+            ):
+                column.plotly_chart(
+                    plots.bar_chart(
+                        [r["planner"] for r in results],
+                        [r[key] for r in results],
+                        title,
+                    ),
+                    width="stretch",
+                )
 
 if state.playing:
     if sim.finished:

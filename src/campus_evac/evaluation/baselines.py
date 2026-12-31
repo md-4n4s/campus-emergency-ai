@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from src.campus_evac.agents.evacuee_agent import EvacueeAgent, Status
+from src.campus_evac.environment.campus_graph import CampusGraph
 from src.campus_evac.planning.costs import CostWeights
 from src.campus_evac.planning.dijkstra import dijkstra_search
 from src.campus_evac.simulation.engine import SimCoordinator, Simulation
@@ -63,6 +64,18 @@ class ShortestPathSimulation(Simulation):
 
 class FixedRouteSimulation(ShortestPathSimulation):
     coordinator_class = FixedRouteCoordinator
+
+    def _make_coordinator(self):
+        plan = CampusGraph(
+            self.campus.G.copy(), walking_speed_mps=self.campus.walking_speed_mps
+        )
+        for key in self.scenario.initial.blocked:
+            plan.set_blocked(*key, False)
+        coordinator = self.coordinator_class(
+            plan, list(self.scenario.groups), self.scenario.waves
+        )
+        coordinator.campus = self.campus
+        return coordinator
 
 
 PLANNERS = {
