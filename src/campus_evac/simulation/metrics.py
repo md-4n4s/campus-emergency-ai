@@ -22,6 +22,7 @@ class SimResult:
     log: list[str]
     peak_occupancy: dict[str, int]
     exit_capacity: dict[str, int]
+    mean_load: float = 0.0  # average corridor fill when a group entered
 
     @property
     def total_students(self) -> int:

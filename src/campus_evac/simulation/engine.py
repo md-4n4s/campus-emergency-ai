@@ -58,6 +58,8 @@ class Simulation:
         self.env = simpy.Environment()
         self.smoky: set[frozenset[str]] = set()
         self.changed = self.env.event()
+        self.crowd: dict[frozenset, int] = {}  # bystanders holding space
+        self.loads: list[float] = []
 
         self.corridors, self.peak = {}, {}
         for u, v, data in self.campus.G.edges(data=True):
@@ -93,6 +95,7 @@ class Simulation:
             self.coordinator.log,
             peak,
             self.coordinator.capacity,
+            float(sum(self.loads) / len(self.loads)) if self.loads else 0.0,
         )
 
     def _view(self):
@@ -124,13 +127,20 @@ class Simulation:
         result.route = [agent.location]
         while agent.status is not Status.ARRIVED:
             if agent.status is Status.STRANDED:
+                asked = self.env.now
                 yield self.changed
+                result.queue_time += self.env.now - asked
                 continue
 
             u, v = agent.path[0], agent.path[1]
             key = frozenset((u, v))
             corridor = self.corridors[key]
-            space = min(agent.group.size, corridor.capacity)
+            space = min(agent.group.size, corridor.capacity - self.crowd.get(key, 0))
+            if space <= 0:  # bystanders fill the whole corridor
+                asked = self.env.now
+                yield self.changed
+                result.queue_time += self.env.now - asked
+                continue
 
             asked = self.env.now
             request = corridor.get(space)
@@ -142,7 +152,9 @@ class Simulation:
             if agent.path[:2] != [u, v] or self.campus.is_blocked(u, v):
                 yield corridor.put(space)  # route changed while queuing
                 if agent.path[:2] == [u, v]:
+                    asked = self.env.now
                     yield self.changed
+                    result.queue_time += self.env.now - asked
                 continue
 
             others = corridor.capacity - corridor.level - space
@@ -153,8 +165,9 @@ class Simulation:
                 / self.campus.walking_speed_mps
                 * (1 + others / corridor.capacity)
                 * (SLOWDOWN[1] if key in self.smoky else 1)
-                * math.ceil(agent.group.size / corridor.capacity)
+                * math.ceil(agent.group.size / space)
             )
+            self.loads.append((others + space) / corridor.capacity)
 
             # Commit now, so any replanning starts from the far end.
             agent.move()
