@@ -1,5 +1,3 @@
-"""Baselines, comparison, and regressions found in the final review."""
-
 from streamlit.testing.v1 import AppTest
 
 from src.campus_evac.evaluation.baselines import PLANNERS
