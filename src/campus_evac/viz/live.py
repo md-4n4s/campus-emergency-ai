@@ -9,8 +9,8 @@ from src.campus_evac.simulation.engine import Simulation
 
 
 class LiveSimulation(Simulation):
-    def __init__(self, scenario) -> None:
-        super().__init__(scenario)
+    def __init__(self, scenario, *, campus=None) -> None:
+        super().__init__(scenario, campus=campus)
         self.crowd: dict[frozenset, int] = {}  # other people added by the user
         hazards = HazardAgent(list(scenario.events))
         self.env.process(hazards.process(self.env, self._on_hazard))
