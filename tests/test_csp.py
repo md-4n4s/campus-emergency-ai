@@ -17,7 +17,7 @@ def _block_all(campus, node):
 
 
 def test_valid_assignment_respects_capacity():
-    report = allocate_exits(load_campus(), SAMPLE_GROUPS)
+    report = allocate_exits(load_campus(), SAMPLE_GROUPS, waves=2)
     assert report.complete
     assert len(report.assignments) == len(SAMPLE_GROUPS)
     for exit_id, load in report.exit_load.items():

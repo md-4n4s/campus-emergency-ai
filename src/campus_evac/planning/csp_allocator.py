@@ -1,3 +1,13 @@
+"""Module 3: assign student groups to emergency exits with OR-Tools CP-SAT.
+
+A* (Module 2) finds the route and cost for every (group, exit) pair.
+CP-SAT then chooses which exit each group uses.
+
+Exit capacity = students the exit can take in one evacuation wave.
+Use ``waves`` to allow several waves through each exit.
+A group is never split between exits.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -101,7 +111,7 @@ def allocate_exits(
 
     model.maximize(placed)
     _solve(solver, model)
-    model.add(placed == round(solver.objective_value))
+    model.add(placed == int(solver.objective_value))
     model.minimize(cost)
     _solve(solver, model)
 
@@ -156,8 +166,10 @@ SAMPLE_GROUPS = [
     StudentGroup("G5", "SPT", 8),
     StudentGroup("G6", "CAF", 5),
     StudentGroup("G7", "AUD", 10),
+    StudentGroup("G8", "ADM", 10),
+    StudentGroup("G9", "LAB", 8),
 ]
 
 
 if __name__ == "__main__":
-    print(allocate_exits(load_campus(), SAMPLE_GROUPS).to_text())
+    print(allocate_exits(load_campus(), SAMPLE_GROUPS, waves=2).to_text())
