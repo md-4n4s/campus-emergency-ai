@@ -54,7 +54,10 @@ class EvacueeAgent(BaseAgent):
 
     def follow(self, exit_id: str, path: list[str]) -> None:
         self.exit_id, self.path = exit_id, list(path)
-        self.status = Status.MOVING if len(self.visited) > 1 else Status.WAITING
+        if len(path) == 1:  # already standing at the assigned exit
+            self.status = Status.ARRIVED
+        else:
+            self.status = Status.MOVING if len(self.visited) > 1 else Status.WAITING
 
     def strand(self) -> None:
         self.exit_id, self.path = None, []
