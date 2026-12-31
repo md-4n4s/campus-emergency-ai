@@ -11,6 +11,15 @@
    routes, retries stranded groups, and changes a route if at least 10% cheaper.
 8. Metrics are collected; `viz` and `evaluation` read them.
 
+## Planner comparison
+
+All planners share the movement engine: smoke, crowding, corridor capacity,
+blockages and exit capacity. Only route decisions differ.
+
+- AI system: uses reports, crowding and exit capacity, and replans.
+- Shortest path: nearest open exit by metres; replans only when blocked.
+- Fixed route: nearest exit by metres on the pre-emergency campus; never replans.
+
 ```mermaid
 flowchart LR
   JSON --> Campus --> Allocator --> Coordinator --> Groups --> Metrics
