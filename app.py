@@ -2,6 +2,8 @@ import time
 
 import streamlit as st
 
+from src.campus_evac.evaluation.baselines import PLANNERS
+from src.campus_evac.evaluation.experiments import METRICS, measure
 from src.campus_evac.simulation.scenarios import SCENARIOS, Scenario
 from src.campus_evac.viz import plots
 from src.campus_evac.viz import setup as config
@@ -54,7 +56,7 @@ if reset or state.get("setup") != setup:
     state.setup, state.playing, state.message = setup, False, ""
 sim = state.sim
 
-if start.button("Start simulation", key="start", type="primary", width="stretch"):
+if start.button("Start", key="start", type="primary", width="stretch"):
     state.playing = True
 if pause.button("Pause", key="pause", width="stretch"):
     state.playing = False
@@ -126,13 +128,14 @@ elif sim.stuck:
         "or raise exit capacity or waves."
     )
 
-map_tab, agent_tab, perf_tab, cond_tab, setup_tab = st.tabs(
+map_tab, agent_tab, perf_tab, cond_tab, setup_tab, compare_tab = st.tabs(
     [
         "Campus map",
         "Agents",
         "Performance",
         "Corridor conditions",
         "Capacities and exits",
+        "Comparison",
     ]
 )
 with map_tab:
@@ -322,6 +325,42 @@ with setup_tab:
         state.settings = config.defaults()
         state.revision += 1
         st.rerun()
+
+with compare_tab:
+    st.caption(
+        "Runs all three planners from 0 s with the sidebar scenario and your "
+        "capacities. Live corridor changes are not included."
+    )
+    if st.button("Compare planners", key="compare"):
+        _, groups = config.build(state.settings)
+        same = Scenario(
+            name, SCENARIOS[name].events, groups=groups, waves=waves, risk_aversion=risk
+        )
+        results = [
+            {
+                "Planner": planner,
+                **measure(cls(same, campus=config.build(state.settings)[0])),
+            }
+            for planner, cls in PLANNERS.items()
+        ]
+        st.dataframe(
+            [
+                {
+                    "Planner": r["Planner"],
+                    **{title: r[k] for k, title in METRICS.items()},
+                }
+                for r in results
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+        for column, (key, title) in zip(st.columns(len(METRICS)), METRICS.items()):
+            column.plotly_chart(
+                plots.bar_chart(
+                    [r["Planner"] for r in results], [r[key] for r in results], title
+                ),
+                width="stretch",
+            )
 
 if state.playing:
     if sim.finished:
