@@ -86,7 +86,10 @@ def campus_map(sim, shown: list[str]) -> go.Figure:
             hovertext=[campus.G.nodes[n]["label"] for n in ids],
             hoverinfo="text",
             marker={
-                "color": color, "symbol": symbol, "size": 17, "line": {"color": "white", "width": 1}
+                "color": color,
+                "symbol": symbol,
+                "size": 17,
+                "line": {"color": "white", "width": 1},
             },
         )
     stacked: dict[tuple, int] = {}
@@ -137,5 +140,7 @@ def line_chart(history, column: int, title: str) -> go.Figure:
 
 def bar_chart(labels, values, title: str) -> go.Figure:
     fig = go.Figure(go.Bar(x=labels, y=values, marker_color="#33658A"))
-    fig.update_layout(title=title, height=300, margin={"l": 10, "r": 10, "t": 45, "b": 10})
+    fig.update_layout(
+        title=title, height=300, margin={"l": 10, "r": 10, "t": 45, "b": 10}
+    )
     return fig

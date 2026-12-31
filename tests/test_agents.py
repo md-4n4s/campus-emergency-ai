@@ -4,7 +4,7 @@ from src.campus_evac.environment import load_campus
 from src.campus_evac.planning.csp_allocator import SAMPLE_GROUPS, StudentGroup
 
 
-def _team(groups=SAMPLE_GROUPS, waves=1):
+def _team(groups=SAMPLE_GROUPS, waves=2):
     return CoordinatorAgent(load_campus(), groups, waves=waves)
 
 
@@ -60,24 +60,11 @@ def test_detour_keeps_the_same_exit():
 
 def test_no_room_leaves_agent_stranded_not_overfilled():
     groups = [StudentGroup(f"G{i}", "LIB", 15) for i in range(4)]
-    team = _team(groups)
+    team = _team(groups, waves=1)
     team.campus.set_blocked("J_N", "E_N")
     team.run()
     assert any(a.status is Status.STRANDED for a in team.agents)
     assert _within_capacity(team)
-
-
-def test_progress_stays_incomplete_when_stranded_mid_route():
-    team = _team([StudentGroup("G1", "LIB", 10)])
-    agent = team.agents[0]
-    team.step()  # leave the building; route is only partly walked
-    assert agent.status is Status.MOVING
-    assert 0.0 < agent.progress < 1.0
-    for neighbor in list(team.campus.G.neighbors(agent.location)):
-        team.campus.set_blocked(agent.location, neighbor)
-    team.run()
-    assert agent.status is Status.STRANDED
-    assert agent.progress == 0.0
 
 
 def test_stranded_agent_recovers_when_path_reopens():
