@@ -69,9 +69,7 @@ class Simulation:
             )
             self.peak[key] = 0
 
-        self.coordinator = SimCoordinator(
-            self._view(), list(scenario.groups), waves=scenario.waves
-        )
+        self.coordinator = self._make_coordinator()
         self.results = {
             a.agent_id: GroupResult(a.agent_id, a.group.size)
             for a in self.coordinator.agents
@@ -96,6 +94,11 @@ class Simulation:
             peak,
             self.coordinator.capacity,
             float(sum(self.loads) / len(self.loads)) if self.loads else 0.0,
+        )
+
+    def _make_coordinator(self):
+        return SimCoordinator(
+            self._view(), list(self.scenario.groups), waves=self.scenario.waves
         )
 
     def _view(self):

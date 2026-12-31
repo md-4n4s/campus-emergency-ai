@@ -1,4 +1,4 @@
 planner,scenarios,fully_evacuated,time_s,wait_s,load_pct,success_pct,over_capacity
-AI system,100,100,47.43,2.75,81.91,100.0,0.0
-Shortest path,100,100,47.37,2.76,82.01,100.0,0.0
-Fixed route,100,100,47.37,2.76,82.01,100.0,0.0
+AI system,100,100,43.89,2.75,81.91,100.0,0.0
+Shortest path,100,100,43.83,2.78,82.14,100.0,0.0
+Fixed route,100,89,43.83,2.98,81.96,98.51,0.0
