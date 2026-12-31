@@ -1,5 +1,3 @@
-"""Campus environment (Module 1): graph model and map drawing."""
-
 from src.campus_evac.environment.campus_graph import (
     DEFAULT_CAMPUS_JSON,
     NODE_TYPES,
